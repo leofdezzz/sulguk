@@ -188,3 +188,19 @@ def test_unknown_numbering_type_is_decimal():
     result = transform_html('<ol type="disc"><li>a</li><li>b</li></ol>')
 
     assert result.text == "1. a\n2. b\n"
+
+
+def test_invalid_start_uses_default_numbering():
+    result = transform_html('<ol start="bad"><li>a</li><li>b</li></ol>')
+
+    assert result.text == "1. a\n2. b\n"
+
+
+def test_invalid_start_and_value_keep_reversed_numbering():
+    result = transform_html(
+        '<ol reversed start="bad"><li>a</li><li value="n/a"><b>b</b></li>'
+        '<li value="0">c</li><li>d</li></ol>',
+    )
+
+    assert result.text == "4. a\n3. b\n0. c\n-1. d\n"
+    assert result.entities == [MessageEntity(type="bold", offset=8, length=1)]

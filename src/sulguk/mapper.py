@@ -195,10 +195,16 @@ class Mapper:
         inner = None
         return inner, ListGroup(numbered=False)
 
+    def _list_number(self, name: str, attrs: Attrs) -> Optional[int]:
+        value = self._find_attr(name, attrs)
+        try:
+            return int(value) if value else None
+        except ValueError:
+            return None
+
     def _get_ol(self, attrs: Attrs) -> EntityPair:
         inner = None
-        start = self._find_attr("start", attrs)
-        start = int(start) if start else None
+        start = self._list_number("start", attrs)
 
         is_reversed = self._find_attr("reversed", attrs, ...)
 
@@ -214,11 +220,7 @@ class Mapper:
 
     def _get_li(self, attrs: Attrs) -> EntityPair:
         inner = None
-        value = self._find_attr("value", attrs)
-        if value:
-            value = int(value)
-        else:
-            value = None
+        value = self._list_number("value", attrs)
         return inner, ListItem(value=value)
 
     def _get_span(self, attrs: Attrs) -> EntityPair:
